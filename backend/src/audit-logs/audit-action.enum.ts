@@ -1,0 +1,7 @@
+export enum AuditAction {
+  RESET_PASSWORD = "RESET_PASSWORD",
+  CREATE_USER = "CREATE_USER",
+  DELETE_USER = "DELETE_USER",
+
+  SWAP_UNIT = "SWAP_UNIT",
+}
