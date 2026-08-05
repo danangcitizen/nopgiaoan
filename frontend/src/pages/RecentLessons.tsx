@@ -13,21 +13,18 @@ const RecentLessons: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
 
-
   // =========================
   // 📡 Fetch dữ liệu
   // =========================
   const fetchAll = async () => {
     setLoading(true);
     try {
-      const res = await lessonApi.searchGroups(
-        {
-          week: week ? Number(week) : undefined,
-          month: month ? Number(month) : undefined,
-          status: status || undefined,
-          keyword: keyword || undefined,
-        }
-      );
+      const res = await lessonApi.searchGroups({
+        week: week ? Number(week) : undefined,
+        month: month ? Number(month) : undefined,
+        status: status || undefined,
+        keyword: keyword || undefined,
+      });
 
       setList(Array.isArray(res) ? res : []);
       setPage(1);
@@ -39,10 +36,7 @@ const RecentLessons: React.FC = () => {
   useEffect(() => {
     fetchAll();
   }, []);
-  const getAssignedLabel = (
-    assignedByUnitName?: string | null,
-    assignedByUnitType?: string | null
-  ) => {
+  const getAssignedLabel = (assignedByUnitName?: string | null, assignedByUnitType?: string | null) => {
     if (assignedByUnitName) {
       return assignedByUnitName;
     }
@@ -54,6 +48,12 @@ const RecentLessons: React.FC = () => {
         return "Tiểu đoàn";
       case "DAI_DOI":
         return "Đại đội";
+      case "LU_DOAN_C_UY":
+        return "Chính ủy Lữ đoàn";
+      case "TIEU_DOAN_CTV":
+        return "Chính trị viên Tiểu đoàn";
+      case "DAI_DOI_CTV":
+        return"Chính trị viên Đại đội";
       default:
         return "—";
     }
@@ -128,10 +128,7 @@ const RecentLessons: React.FC = () => {
           <option value="CHUA_KY">Chưa ký</option>
         </select>
 
-        <button
-          onClick={fetchAll}
-          className="bg-sky-600 hover:bg-sky-700 text-white rounded-lg px-4 py-2 transition"
-        >
+        <button onClick={fetchAll} className="bg-sky-600 hover:bg-sky-700 text-white rounded-lg px-4 py-2 transition">
           Lọc
         </button>
       </div>
@@ -162,10 +159,7 @@ const RecentLessons: React.FC = () => {
             )}
 
             {visibleList.map((g: any) => (
-              <tr
-                key={g.groupId}
-                className="border-b border-gray-700 hover:bg-gray-700/40"
-              >
+              <tr key={g.groupId} className="border-b border-gray-700 hover:bg-gray-700/40">
                 <td className="p-2 font-medium">{g.unitName}</td>
                 {/* <td className="px-3 py-2 text-sky-300 font-medium">
                             {getAssignedLabel(
@@ -181,19 +175,13 @@ const RecentLessons: React.FC = () => {
 
                 <td className="p-2">
                   {g.status === "DA_KY" ? (
-                    <span className="px-2 py-1 bg-green-800 text-green-200 rounded text-xs">
-                      ✔ ĐÃ KÝ
-                    </span>
+                    <span className="px-2 py-1 bg-green-800 text-green-200 rounded text-xs">✔ ĐÃ KÝ</span>
                   ) : (
-                    <span className="px-2 py-1 bg-red-800 text-red-200 rounded text-xs">
-                      ✖ CHƯA KÝ
-                    </span>
+                    <span className="px-2 py-1 bg-red-800 text-red-200 rounded text-xs">✖ CHƯA KÝ</span>
                   )}
                 </td>
 
-                <td className="p-2 text-gray-300">
-                  {new Date(g.submittedAt).toLocaleString("vi-VN")}
-                </td>
+                <td className="p-2 text-gray-300">{new Date(g.submittedAt).toLocaleString("vi-VN")}</td>
 
                 <td className="p-2">
                   <button
@@ -238,11 +226,7 @@ const RecentLessons: React.FC = () => {
           </button>
         </div>
 
-        {loading && (
-          <p className="text-sm text-gray-400 mt-2 text-center">
-            Đang tải dữ liệu…
-          </p>
-        )}
+        {loading && <p className="text-sm text-gray-400 mt-2 text-center">Đang tải dữ liệu…</p>}
       </div>
     </div>
   );

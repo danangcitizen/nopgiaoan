@@ -6,7 +6,7 @@ const unitApi = {
     const res = await axiosClient.get("/units/tree");
     return res.data;
   },
-getChildrenUnits: async () => {
+  getChildrenUnits: async () => {
     const res = await axiosClient.get("/units/children");
     return res.data;
   },
@@ -28,18 +28,18 @@ getChildrenUnits: async () => {
   // 📜 Nhật ký hoán đổi
   getSwapLogs: async () => {
     const res = await axiosClient.get("/units/swap-logs");
-    
+
     return res.data;
   },
 
-// ➕ TẠO ĐƠN VỊ & TÀI KHOẢN (Admin dùng chung)
-createPlatoon: (data: {
-  name: string;
-  parentId: number;
-  type: "TRUNG_DOI" | "DAI_DOI" | "TIEU_DOAN"; // Khai báo rõ kiểu dữ liệu
-}) => {
-  return axiosClient.post("/units", data);
-},
+  // ➕ TẠO ĐƠN VỊ & TÀI KHOẢN (Admin dùng chung)
+  createPlatoon: (data: {
+    name: string;
+    parentId: number;
+    type: "TRUNG_DOI" | "DAI_DOI" | "TIEU_DOAN"; // Khai báo rõ kiểu dữ liệu
+  }) => {
+    return axiosClient.post("/units", data);
+  },
   deletePlatoon: (platoonId: number) => {
     return axiosClient.delete(`/units/platoon/${platoonId}`);
   },

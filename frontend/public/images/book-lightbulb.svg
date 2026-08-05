@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Sách -->
+  <rect x="40" y="100" width="120" height="60" fill="#2E8B57" stroke="#1B3A4B" stroke-width="2" rx="5"/>
+  <line x1="100" y1="100" x2="100" y2="160" stroke="#fff" stroke-width="2"/>
+  <!-- Bóng đèn -->
+  <circle cx="100" cy="60" r="25" fill="#FFD700" stroke="#D4AF37" stroke-width="3"/>
+  <rect x="90" y="85" width="20" height="15" fill="#1B3A4B" rx="3"/>
+</svg>

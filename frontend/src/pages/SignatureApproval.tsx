@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Shield, ArrowLeft, Clock, User } from "lucide-react";
-import { getMyAuditLogs } from "../api/auditLog";
+import { getAuditLogs } from "../api/auditLogApi";
 
 export default function AuditLogDetail() {
   const { id } = useParams();
@@ -13,7 +13,7 @@ export default function AuditLogDetail() {
   useEffect(() => {
     if (!id) return;
 
-    getMyAuditLogs()
+    getAuditLogs()
       .then(setLog)
       .finally(() => setLoading(false));
   }, [id]);

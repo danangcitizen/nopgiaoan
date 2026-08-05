@@ -107,13 +107,14 @@ async findByUnitId(unitId: number) {
   }
 
   
-  // Lấy toàn bộ user
-  async findAll() {
-    
-    return this.userRepo.find({
-      relations: ['unit','digitalSignature'], // nếu User có quan hệ đơn vị
-    });
-  }
+// Trong file xử lý API lấy danh sách user ở backend
+async findAll() {
+  return await this.userRepo.find({
+    // 🔥 BẮT BUỘC: Phải điền chính xác tên thuộc tính đã khai báo trong user.entity.ts
+    relations: ['unit', 'digitalSignature'], 
+    order: { id: 'ASC' }
+  });
+}
 
   // Lấy 1 user theo id
   async findOne(id: number) {

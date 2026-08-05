@@ -13,7 +13,7 @@ const authApi = {
   findAll: async () => {
     const res = await axiosClient.get("/auth/getAll");
     
-    return res; // user profile
+    return res; 
   },
    resetPassword: (id: number) =>
     axiosClient.patch(`/auth/${id}/reset-password`),
@@ -37,11 +37,11 @@ const authApi = {
   getSecurity: async () => {
   const res = await axiosClient.get("/auth/security");
   return res.data;
-},
-getActiveUsers: async () => {
-  const res = await axiosClient.get("/auth/active");
-  return res.data;
-},
+  },
+  getActiveUsers: async () => {
+    const res = await axiosClient.get("/auth/active");
+    return res.data;
+  },
 };
 
 export default authApi;

@@ -1,14 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
-import {
-  Upload,
-  Clock,
-  CalendarClock,
-  History,
-  FileDown,
-  ListChecks,
-} from "lucide-react";
+import { Upload, Clock, CalendarClock, History, FileDown, ListChecks, FileCheck, FileClock, FileArchive } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import unitApi from "../api/unitApi";
@@ -16,20 +9,17 @@ import lessonApi from "../api/lessonApi";
 import deadlineApi from "../api/deadlineApi";
 
 // Tabs
-import UploadTab from "./upload/UploadTab";
-import DeadlineTab from "./upload/DeadlineTab";
-import SetDeadlineTab from "./upload/SetDeadlineTab";
-import HistoryTab from "./upload/HistoryTab";
-import TemplateTab from "./upload/TemplateTab";
-import SubordinateLessonsTab from "./upload/SubordinateLessonsTab";
+import UploadTab from "./UploadTab";
+import DeadlineTab from "./DeadlineTab";
+import SetDeadlineTab from "./SetDeadlineTab";
+import HistoryTab from "./HistoryTab";
+import TemplateTab from "./TemplateTab";
+import SubordinateLessonsTab from "./SubordinateLessonsTab";
+import LessonPlanApprovalTab from "./approvals/LessonPlanApproval";
+import LessonPlanApproval from "./approvals/LessonPlanApproval";
+import HistoryTabA from "./SubordinateLessonsTab";
 
-type Tab =
-  | "upload"
-  | "deadline"
-  | "setDeadline"
-  | "history"
-  | "template"
-  | "subordinate";
+type Tab = "upload" | "deadline" | "setDeadline" | "history" | "template" | "subordinate" | "approvalPending" | "approvalHistory" | "historyA";
 
 export default function UploadLesson() {
   const { user } = useAuth();
@@ -40,29 +30,55 @@ export default function UploadLesson() {
     { id: "upload", label: "Nộp giáo án", icon: Upload },
     { id: "deadline", label: "Xem hạn nộp", icon: Clock },
 
-    ...(user && ["LU_DOAN", "TIEU_DOAN", "DAI_DOI"].includes(user.unitType)
-      ? [{ id: "setDeadline", label: "Giao hạn", icon: CalendarClock }]
-      : []),
+    ...(user && ["LU_DOAN", "TIEU_DOAN", "DAI_DOI", "LU_DOAN_C_UY", "TIEU_DOAN_CTV"].includes(user.unitType) ? [{ id: "setDeadline", label: "Giao hạn", icon: CalendarClock }] : []),
 
-    ...(user && ["DAI_DOI", "TIEU_DOAN"].includes(user.unitType)
+    ...(user && ["LU_DOAN", "DAI_DOI", "TIEU_DOAN", "LU_DOAN_C_UY", "TIEU_DOAN_CTV"].includes(user.unitType)
       ? [
-        {
-          id: "subordinate",
-          label: "Giáo án cấp dưới",
-          icon: ListChecks,
-        },
-      ]
+          {
+            id: "subordinate",
+            label: "Giáo án cấp dưới",
+            icon: ListChecks,
+          },
+        ]
       : []),
-    ...(user && ["DAI_DOI", "TIEU_DOAN", "TRUNG_DOI"].includes(user.unitType)
+    ...(user && ["LU_DOAN", "DAI_DOI", "TRUNG_DOI", "TIEU_DOAN", "LU_DOAN_C_UY", "TIEU_DOAN_CTV", "DAI_DOI_CTV"].includes(user.unitType)
       ? [
-        {
-          id: "history",
-          label: "Lịch sử nộp",
-          icon: History,
-        },
-      ]
+          {
+            id: "history",
+            label: "Lịch sử nộp",
+            icon: History,
+          },
+        ]
       : []),
-    { id: "template", label: "Tải mẫu", icon: FileDown },
+    // ...(user && ["LU_DOAN", "DAI_DOI", "TIEU_DOAN", "TRUNG_DOI"].includes(user.unitType)
+    // ? [
+    //   {
+    //     id: "historyA",
+    //     label: "Giáo án cấp dưới",
+    //     icon: History,
+    //   },
+    // ]
+    // : []),
+    ...(user && ["LU_DOAN", "DAI_DOI", "TIEU_DOAN", "LU_DOAN_C_UY", "TIEU_DOAN_CTV"].includes(user.unitType)
+      ? // [
+        //   {
+        //     id: "approvalPending",
+        //     label: "phê duyệt",
+        //     icon: FileCheck,
+        //   },
+        // ]
+        // : []),
+        // ...(user && ["DAI_DOI", "TIEU_DOAN", "LU_DOAN"].includes(user.unitType)
+        // ?
+        [
+          {
+            id: "approvalHistory",
+            label: "Lịch sử phê duyệt",
+            icon: FileClock,
+          },
+        ]
+      : []),
+    { id: "template", label: "Tải mẫu", icon: FileArchive },
   ];
 
   // ================= ACTIVE TAB (URL LÀ NGUỒN SỰ THẬT) =================
@@ -114,8 +130,8 @@ export default function UploadLesson() {
     const loadAll = async () => {
       try {
         const u = await unitApi.getUnitTree();
-        const children =
-          user?.unitId ? await unitApi.getChildrenUnits() : [];
+        const children = user?.unitId ? await unitApi.getChildrenUnits() : [];
+
         const d = await loadDeadlinesByRole(user);
         const l = await lessonApi.getVisible();
 
@@ -141,17 +157,14 @@ export default function UploadLesson() {
 
   // ================= RENDER =================
   return (
-    <div className="w-full px-8 py-8 pl-56 space-y-8">
+    <div className="w-full   space-y-8">
       {/* ========== TAB MENU ========== */}
-      <div className="flex gap-3 border-b pb-2 mb-6">
+      <div className="flex gap-3 border-b pb-2 mb-6 pt-2 ">
         {TAB_LIST.map((t) => (
           <button
             key={t.id}
             onClick={() => handleTabClick(t.id as Tab)}
-            className={`px-4 py-2 rounded-t-lg flex items-center gap-2 ${activeTab === t.id
-                ? "bg-green-700 text-white font-semibold"
-                : "bg-gray-100 text-gray-600"
-              }`}
+            className={`px-2 py-2 rounded-t-lg flex items-center gap-2 ${activeTab === t.id ? "bg-green-700 text-white font-semibold" : "bg-gray-100 text-gray-600"}`}
           >
             <t.icon size={16} />
             {t.label}
@@ -160,28 +173,11 @@ export default function UploadLesson() {
       </div>
 
       {/* ========== TAB CONTENT ========== */}
-      {activeTab === "upload" && (
-        <UploadTab
-          user={user}
-          deadlines={deadlines}
-          lessons={lessons}
-          setLessons={setLessons}
-          setDeadlines={setDeadlines}
-        />
-      )}
+      {activeTab === "upload" && <UploadTab user={user} deadlines={deadlines} lessons={lessons} setLessons={setLessons} setDeadlines={setDeadlines} />}
 
-      {activeTab === "deadline" && (
-        <DeadlineTab deadlines={deadlines} units={units} user={user} />
-      )}
+      {activeTab === "deadline" && <DeadlineTab deadlines={deadlines} units={units} user={user} />}
 
-      {activeTab === "setDeadline" && (
-        <SetDeadlineTab
-          user={user}
-          units={units}
-          childUnits={childUnits}
-          setDeadlines={setDeadlines}
-        />
-      )}
+      {activeTab === "setDeadline" && <SetDeadlineTab user={user} units={units} childUnits={childUnits} setDeadlines={setDeadlines} />}
 
       {activeTab === "history" && (
         <HistoryTab
@@ -194,18 +190,24 @@ export default function UploadLesson() {
 
       {activeTab === "template" && <TemplateTab />}
 
-      {activeTab === "subordinate" &&
-        user &&
-        (user.unitType === "DAI_DOI" ||
-          user.unitType === "TIEU_DOAN") && (
-          <SubordinateLessonsTab user={user} />
-        )}
-
-      {errorMsg && (
-        <p className="text-red-600 text-center text-lg font-medium">
-          {errorMsg}
-        </p>
+      {activeTab === "subordinate" && (
+        <SubordinateLessonsTab
+          onRefreshDeadline={async () => {
+            const d = await loadDeadlinesByRole(user);
+            setDeadlines(d);
+          }}
+        />
       )}
+      {activeTab === "approvalHistory" && (
+        <SubordinateLessonsTab
+          onRefreshDeadline={async () => {
+            const d = await loadDeadlinesByRole(user);
+            setDeadlines(d);
+          }}
+        />
+      )}
+
+      {errorMsg && <p className="text-red-600 text-center text-lg font-medium">{errorMsg}</p>}
     </div>
   );
 }

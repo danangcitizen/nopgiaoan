@@ -18,47 +18,56 @@ export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ type: "nvarchar", length: 100 })
   username: string;
+  
+  @Column({ name: 'fullName', type: 'nvarchar', length: 100, nullable: true })
+  fullName: string;
+
+  @Column({ type: "nvarchar", length: 100, nullable: true })
+  position: string;
 
   @Exclude()
-  @Column()
+  @Column({ type: "nvarchar", length: 255 })
   password: string;
 
-  @Column()
+  @Column({ type: "nvarchar", length: 50 })
   role: string;
 
-  @Column({ nullable: true, type: "varchar" })
+  @Column({ nullable: true, type: "nvarchar", length: 50 })
+  rank: string;
+
+  @Column({ nullable: true, type: "nvarchar", length: "MAX" })
   refreshToken: string | null;
 
-  @Column({ type: "datetime", nullable: true })
+  @Column({ type: "datetime2", nullable: true })
   lastLoginAt: Date | null;
 
-  @Column({ type: "varchar", length: 255, nullable: true })
+  @Column({ type: "nvarchar", length: 255, nullable: true })
   lastLoginIp: string | null;
 
-  @Column({ type: "datetime", nullable: true })
+  @Column({ type: "datetime2", nullable: true })
   lastPasswordChangeAt: Date | null;
 
   @ManyToOne(() => Unit, (u) => u.users)
   unit: Unit;
 
-  @Column()
+  @Column({ type: "int" })
   unitId: number;
 
   @OneToMany(() => LessonPlan, (lp) => lp.submittedBy)
   lessonPlans: LessonPlan[];
 
-  @OneToMany(() => Notification, (n) => n.user)
+  @OneToMany(() => Notification, (notification) => notification.user) // Dùng () => Notification
   notifications: Notification[];
 
-  @Column({ default: false })
+  @Column({ type: "bit", default: 0 })
   forceChangePassword: boolean;
 
-  @Column({ type: "datetime", nullable: true })
+  @Column({ type: "datetime2", nullable: true })
   lastActiveAt: Date | null;
 
   @OneToOne(() => DigitalSignature, (sig) => sig.user)
   digitalSignature: DigitalSignature;
-
 }
+

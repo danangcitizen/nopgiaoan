@@ -6,7 +6,7 @@ import { AuthController } from './auth.controller';
 import { User } from '../users/user.entity';
 import { JwtStrategy } from './jwt.strategy';
 import { ConfigService } from '@nestjs/config';
-import { AuditLog } from '../audit-logs/AuditLogentity';
+import { AuditLog } from '../audit-logs/AuditLog.entity';
 import { UserActivityInterceptor } from 'src/common/interceptors/user-activity.interceptor';
 
 const jwtExpires = process.env.JWT_EXPIRES ?? '1d';

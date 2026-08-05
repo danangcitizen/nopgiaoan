@@ -14,7 +14,10 @@ export enum AssignedByType {
   LU_DOAN = "LU_DOAN",
   TIEU_DOAN = "TIEU_DOAN",
   DAI_DOI = "DAI_DOI",
-  TRUNG_DOI = 'TRUNG_DOI'
+  TRUNG_DOI = "TRUNG_DOI",
+  LU_DOAN_C_UY = "LU_DOAN_C_UY",
+  TIEU_DOAN_CTV = "TIEU_DOAN_CTV",
+  DAI_DOI_CTV = "DAI_DOI_CTV",
 }
 
 @Entity("deadlines")
@@ -22,47 +25,34 @@ export class Deadline {
   @PrimaryGeneratedColumn()
   id: number;
 
-  /* ================= THỜI GIAN ================= */
-
-  @Column()
+  @Column({ type: "int" })
   week: number;
 
-  @Column()
+  @Column({ type: "int" })
   month: number;
 
-  @Column()
+  @Column({ type: "int" })
   year: number;
 
-  @Column({ type: "datetime" })
+  @Column({ type: "datetime2" })
   dueDate: Date;
 
-  /* ================= PHẠM VI ÁP DỤNG ================= */
-
-  @Column({ default: true })
+  @Column({ type: "bit", default: true })
   appliesToAll: boolean;
 
-  // Đơn vị ĐƯỢC giao (đơn vị nhận)
-  @Column({ nullable: true })
+  @Column({ type: "int", nullable: true })
   unitId: number;
 
   @ManyToOne(() => Unit, (u) => u.deadlines, { nullable: true })
   @JoinColumn({ name: "unitId" })
   unit: Unit;
 
-  @Column({ default: 1 })
+  @Column({ type: "int", default: 1, comment: "Số lượng giáo án bắt buộc phải nộp" })
   requiredCount: number;
 
-  /* ================= ĐƠN VỊ GIAO ================= */
-
-  // Cấp giao (LỮ ĐOÀN / TIỂU ĐOÀN / ĐẠI ĐỘI)
-  @Column({
-    type: "enum",
-    enum: AssignedByType,
-    nullable: true,
-  })
+  @Column({ type: "nvarchar", length: 50, nullable: true })
   assignedBy: AssignedByType;
 
-  // ⭐⭐ ĐƠN VỊ GIAO CỤ THỂ (MỚI THÊM) ⭐⭐
   @Column({ type: "int", nullable: true })
   assignedByUnitId: number | null;
 
@@ -70,22 +60,17 @@ export class Deadline {
   @JoinColumn({ name: "assignedByUnitId" })
   assignedByUnit: Unit;
 
-  /* ================= NGƯỜI TẠO ================= */
-
-  @Column()
+  @Column({ type: "int" })
   createdById: number;
 
   @ManyToOne(() => User)
   @JoinColumn({ name: "createdById" })
   createdBy: User;
 
-  /* ================= LIÊN KẾT GIÁO ÁN ================= */
-
   @OneToMany(() => LessonPlan, (lp) => lp.deadline)
   lessonPlans: LessonPlan[];
 
-  /* ================= KHÁC ================= */
-
-  @Column({ nullable: true })
+  @Column({ type: "nvarchar", length: 255, nullable: true })
   title: string;
 }
+

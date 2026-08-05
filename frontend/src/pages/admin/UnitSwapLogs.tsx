@@ -9,7 +9,7 @@ import {
 import unitApi from "../../api/unitApi";
 import { useNavigate } from "react-router-dom";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 export default function UnitSwapLogs() {
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +17,7 @@ export default function UnitSwapLogs() {
 
   // ===== DATE RANGE FILTER =====
   const [fromDate, setFromDate] = useState(""); // YYYY-MM-DD
-  const [toDate, setToDate] = useState("");   // YYYY-MM-DD
+  const [toDate, setToDate] = useState(""); // YYYY-MM-DD
 
   const navigate = useNavigate();
 
@@ -34,9 +34,7 @@ export default function UnitSwapLogs() {
     if (!fromDate && !toDate) return logs;
 
     return logs.filter((log) => {
-      const logDate = new Date(log.createdAt)
-        .toISOString()
-        .slice(0, 10); // YYYY-MM-DD
+      const logDate = new Date(log.createdAt).toISOString().slice(0, 10); // YYYY-MM-DD
 
       if (fromDate && logDate < fromDate) return false;
       if (toDate && logDate > toDate) return false;
@@ -62,147 +60,335 @@ export default function UnitSwapLogs() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0b1422] flex items-center justify-center">
-        <div className="text-gray-400">
-          Đang tải nhật ký hoán đổi…
-        </div>
+        <div className="text-gray-400">Đang tải nhật ký hoán đổi…</div>
       </div>
     );
   }
 
   /* ================= RENDER ================= */
   return (
-    <div className="min-h-screen bg-[#0b1422] p-6">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div
+      className="
+    min-h-screen
 
-        {/* ===== HEADER ===== */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => navigate("/units")}
-            className="text-white hover:text-sky-400"
-          >
-            <ArrowLeft />
-          </button>
-          <Shuffle className="text-sky-400" />
-          <h1 className="text-xl font-bold text-white">
-            Nhật ký hoán đổi đơn vị
-          </h1>
-        </div>
+    bg-slate-50
+    dark:bg-slate-950
 
-        {/* ===== DATE RANGE FILTER ===== */}
-        <div
-          className="
-            bg-gray-900/60 p-4 rounded-xl
-            border border-white/10
-            flex flex-wrap items-center gap-4
-          "
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">Từ ngày</span>
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="px-3 py-2 rounded bg-gray-800 text-white text-sm outline-none"
-            />
-          </div>
+    px-4
+    sm:px-6
+    lg:px-8
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">Đến ngày</span>
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="px-3 py-2 rounded bg-gray-800 text-white text-sm outline-none"
-            />
-          </div>
+    py-6
+    transition-colors
+  "
+    >
+      <div className="mx-auto max-w-7xl space-y-6">
+        {/* ================= HEADER ================= */}
 
-          {(fromDate || toDate) && (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
             <button
-              onClick={() => {
-                setFromDate("");
-                setToDate("");
-              }}
-              className="text-xs text-sky-400 hover:underline"
+              onClick={() => navigate("/units")}
+              className="
+            flex
+            h-10
+            w-10
+            items-center
+            justify-center
+
+            rounded-xl
+
+            border
+            border-slate-300
+            dark:border-slate-700
+
+            bg-white
+            dark:bg-slate-900
+
+            text-slate-600
+            dark:text-slate-300
+
+            hover:bg-slate-100
+            dark:hover:bg-slate-800
+
+            transition
+          "
             >
-              Bỏ lọc
+              <ArrowLeft size={18} />
             </button>
-          )}
+
+            <div>
+              <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-800 dark:text-white">
+                <Shuffle className="text-sky-500" size={22} />
+                Nhật ký hoán đổi đơn vị
+              </h1>
+
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Theo dõi lịch sử thay đổi vị trí đơn vị.
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* ===== TABLE ===== */}
+        {/* ================= FILTER ================= */}
+
         <div
           className="
-            bg-gray-900/80 backdrop-blur
-            border border-white/10
-            rounded-xl overflow-hidden
-          "
+        rounded-2xl
+
+        border
+        border-slate-200
+        dark:border-slate-800
+
+        bg-white
+        dark:bg-slate-900
+
+        p-4
+        lg:p-5
+
+        shadow-sm
+      "
         >
-          <table className="w-full text-sm">
-            <thead className="bg-gray-800/80 text-gray-300">
-              <tr>
-                <th className="px-4 py-3 text-left">Thời gian</th>
-                <th className="px-4 py-3 text-left">Admin</th>
-                <th className="px-4 py-3 text-left">Nội dung</th>
-                <th className="px-4 py-3 text-left">IP</th>
-              </tr>
-            </thead>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-600 dark:text-slate-300">
+                Từ ngày
+              </label>
 
-            <tbody>
-              {pagedLogs.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={4}
-                    className="px-4 py-6 text-center text-gray-400"
-                  >
-                    Không có nhật ký trong khoảng đã chọn
-                  </td>
-                </tr>
-              )}
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="
+              w-full
 
-              {pagedLogs.map((log) => (
-                <tr
-                  key={log.id}
+              rounded-xl
+
+              border
+              border-slate-300
+              dark:border-slate-700
+
+              bg-white
+              dark:bg-slate-800
+
+              px-4
+              py-2.5
+
+              text-slate-700
+              dark:text-white
+
+              outline-none
+
+              focus:border-sky-500
+              focus:ring-4
+              focus:ring-sky-500/20
+            "
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-600 dark:text-slate-300">
+                Đến ngày
+              </label>
+
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="
+              w-full
+
+              rounded-xl
+
+              border
+              border-slate-300
+              dark:border-slate-700
+
+              bg-white
+              dark:bg-slate-800
+
+              px-4
+              py-2.5
+
+              text-slate-700
+              dark:text-white
+
+              outline-none
+
+              focus:border-sky-500
+              focus:ring-4
+              focus:ring-sky-500/20
+            "
+              />
+            </div>
+
+            <div className="flex items-end">
+              {(fromDate || toDate) && (
+                <button
+                  onClick={() => {
+                    setFromDate("");
+                    setToDate("");
+                  }}
                   className="
-                    border-t border-white/5
-                    hover:bg-slate-800/60
-                    transition
-                  "
+                w-full
+
+                rounded-xl
+
+                border
+                border-slate-300
+                dark:border-slate-700
+
+                bg-slate-100
+                dark:bg-slate-800
+
+                py-2.5
+
+                text-sm
+                font-medium
+
+                text-sky-600
+                dark:text-sky-400
+
+                hover:bg-slate-200
+                dark:hover:bg-slate-700
+
+                transition
+              "
                 >
-                  {/* TIME */}
-                  <td className="px-4 py-3 text-gray-400 text-xs flex items-center gap-1">
-                    <Clock size={12} />
-                    {new Date(log.createdAt).toLocaleString("vi-VN")}
-                  </td>
+                  Bỏ bộ lọc
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
 
-                  {/* ADMIN */}
-                  <td className="px-4 py-3 text-sky-300 font-medium">
+        {/* ================= TABLE ================= */}
+
+        <div
+          className="
+        overflow-hidden
+
+        rounded-2xl
+
+        border
+        border-slate-200
+        dark:border-slate-800
+
+        bg-white
+        dark:bg-slate-900
+
+        shadow-sm
+      "
+        >
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead
+                className="
+              bg-slate-100
+              dark:bg-slate-800
+
+              text-slate-700
+              dark:text-slate-300
+            "
+              >
+                <tr>
+                  <th className="px-5 py-3 text-left whitespace-nowrap">
+                    Thời gian
+                  </th>
+
+                  <th className="px-5 py-3 text-left whitespace-nowrap">
                     Admin
-                  </td>
+                  </th>
 
-                  {/* DESC */}
-                  <td className="px-4 py-3 text-white">
-                    {log.description}
-                  </td>
+                  <th className="px-5 py-3 text-left">Nội dung</th>
 
-                  {/* IP */}
-                  <td className="px-4 py-3 text-gray-400">
-                    {log.ipAddress || "—"}
-                  </td>
+                  <th className="px-5 py-3 text-left whitespace-nowrap">IP</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
 
-          {/* ===== PAGINATION ===== */}
+              <tbody>
+                {pagedLogs.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="
+                    py-12
+
+                    text-center
+
+                    text-slate-500
+                    dark:text-slate-400
+                  "
+                    >
+                      Không có nhật ký trong khoảng thời gian đã chọn.
+                    </td>
+                  </tr>
+                )}
+
+                {pagedLogs.map((log) => (
+                  <tr
+                    key={log.id}
+                    className="
+                  border-t
+                  border-slate-200
+                  dark:border-slate-800
+
+                  hover:bg-slate-50
+                  dark:hover:bg-slate-800/60
+
+                  transition
+                "
+                  >
+                    <td className="px-5 py-4 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-2">
+                        <Clock size={14} />
+                        {new Date(log.createdAt).toLocaleString("vi-VN")}
+                      </div>
+                    </td>
+
+                    <td className="px-5 py-4 font-medium text-sky-600 dark:text-sky-400">
+                      Admin
+                    </td>
+
+                    <td className="px-5 py-4 text-slate-700 dark:text-slate-200">
+                      {log.description}
+                    </td>
+
+                    <td className="px-5 py-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {log.ipAddress || "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* ================= PAGINATION ================= */}
+
           {totalPages > 1 && (
             <div
               className="
-                flex items-center justify-between
-                px-4 py-3 border-t border-white/10
-                bg-gray-900/60
-              "
+            flex
+
+            flex-col
+            gap-3
+
+            sm:flex-row
+            sm:items-center
+            sm:justify-between
+
+            border-t
+            border-slate-200
+            dark:border-slate-800
+
+            bg-slate-50
+            dark:bg-slate-900
+
+            px-5
+            py-4
+          "
             >
-              <span className="text-xs text-gray-400">
+              <span className="text-sm text-slate-500 dark:text-slate-400">
                 Trang {page} / {totalPages}
               </span>
 
@@ -211,26 +397,52 @@ export default function UnitSwapLogs() {
                   disabled={page === 1}
                   onClick={() => setPage((p) => p - 1)}
                   className="
-                    px-3 py-1 rounded-md
-                    bg-gray-700/50 text-gray-300
-                    hover:bg-gray-700
-                    disabled:opacity-40
-                  "
+                rounded-xl
+
+                border
+                border-slate-300
+                dark:border-slate-700
+
+                bg-white
+                dark:bg-slate-800
+
+                p-2
+
+                hover:bg-slate-100
+                dark:hover:bg-slate-700
+
+                disabled:opacity-40
+
+                transition
+              "
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft size={18} />
                 </button>
 
                 <button
                   disabled={page === totalPages}
                   onClick={() => setPage((p) => p + 1)}
                   className="
-                    px-3 py-1 rounded-md
-                    bg-gray-700/50 text-gray-300
-                    hover:bg-gray-700
-                    disabled:opacity-40
-                  "
+                rounded-xl
+
+                border
+                border-slate-300
+                dark:border-slate-700
+
+                bg-white
+                dark:bg-slate-800
+
+                p-2
+
+                hover:bg-slate-100
+                dark:hover:bg-slate-700
+
+                disabled:opacity-40
+
+                transition
+              "
                 >
-                  <ChevronRight size={14} />
+                  <ChevronRight size={18} />
                 </button>
               </div>
             </div>

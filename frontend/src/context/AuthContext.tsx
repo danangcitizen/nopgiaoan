@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -28,7 +29,7 @@ export interface AuthUser {
   lastActiveAt?: string | null;
 }
 
-interface AuthContextType {
+export default interface AuthContextType {
   user: AuthUser | null;
   accessToken: string | null;
   loading: boolean;
@@ -39,15 +40,8 @@ interface AuthContextType {
   updateSecurity: (security: SecurityInfo) => void;
   isAuthenticated: boolean;
 }
-
-/* =========================
-   CONTEXT
-========================= */
 const AuthContext = createContext<AuthContextType | null>(null);
 
-/* =========================
-   PROVIDER
-========================= */
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,16 +50,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-
-  /* =================================================
-     LOAD USER KHI RELOAD / REFRESH
-     - me() FAIL => FORCE LOGOUT (LOCAL)
-  ================================================= */
   useEffect(() => {
     if (!accessToken) {
-      if(location.pathname = "helps"){ <Navigate to="/helps" />}
       setUser(null);
       setLoading(false);
+      if (location.pathname === "/helps") {
+        navigate("/helps", { replace: true });
+      }
       return;
     }
 
@@ -87,10 +78,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       })
       .finally(() => setLoading(false));
   }, [accessToken]);
-
-  /* =================================================
-     LOAD SECURITY INFO (OPTIONAL)
-  ================================================= */
   useEffect(() => {
     if (!user || user.security) return;
 
@@ -104,9 +91,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       });
   }, [user]);
 
-  /* =================================================
-     LOGIN
-  ================================================= */
   const login = async ({
     username,
     password,
@@ -122,20 +106,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
 
+    
+
     setAccessToken(accessToken);
     setUser(user);
     setLoading(false);
-
     if (user.forceChangePassword) {
       navigate("/change-password", { replace: true });
     } else {
       navigate("/dashboard", { replace: true });
     }
   };
-
-  /* =================================================
-     LOGOUT (LOCAL ONLY – NO API CALL)
-  ================================================= */
   const logout = () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
@@ -146,16 +127,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     navigate("/login", { replace: true });
   };
 
-  /* =================================================
-     UPDATE SECURITY
-  ================================================= */
-  const updateSecurity = (security: SecurityInfo) => {
+  const updateSecurity = useCallback((security: SecurityInfo) => {
     setUser((prev) => (prev ? { ...prev, security } : prev));
-  };
-
-  /* =================================================
-     PROVIDER VALUE
-  ================================================= */
+  }, []);
   const value: AuthContextType = {
     user,
     accessToken,
@@ -172,10 +146,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     </AuthContext.Provider>
   );
 };
-
-/* =========================
-   HOOK
-========================= */
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, Clock, ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
-import { getMyAuditLogs } from "../api/auditLog";
+import { getAuditLogs } from "../api/auditLogApi";
 
 type AuditLog = {
   id: number;
@@ -20,7 +20,7 @@ export default function AuditLogPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    getMyAuditLogs()
+    getAuditLogs()
       .then(setLogs)
       .finally(() => setLoading(false));
   }, []);

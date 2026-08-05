@@ -43,7 +43,7 @@ const deadlineApi = {
     return Array.isArray(res.data) ? res.data : [];
   },
 
-  // USER: chỉ lấy của đơn vị mình
+  // USER: chỉ lấy của mình
   getMine: async () => {
     const res = await axiosClient.get("/deadlines/my");
     const data = res.data ?? [];

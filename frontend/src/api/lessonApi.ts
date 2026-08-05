@@ -1,77 +1,8 @@
-// import axios from "axios";
-// const axiosClient = axios.create({
-//   baseURL: "http://10.174.17.237:3000/api", 
-// });
+
+import { data } from "react-router-dom";
+import { HistoryGroup, ILessonPlan, Lesson, LessonPlanValidStatus, PaginatedResponse, VisibleLesson } from "../types/interfaces";
 import axiosClient from "./axiosClient";
 
-/* =========================
-   📦 INTERFACES (CHUNG)
-========================= */
-export interface Lesson {
-  id: number;
-  week: number | null;
-  month: number;
-  year?: number;
-  title?: string;
-  status: "DA_KY" | "CHUA_KY";
-  unitId: number | null;
-  fileName: string;       // ZIP
-  submittedAt: string;
-  type?: "SUBMISSION" | "TEMPLATE";
-  assignedBy?: "LU_DOAN" | "TIEU_DOAN" | "DAI_DOI";
-}
-
-export interface VisibleLesson {
-  id: number;
-  week: number | null;
-  month: number;
-  year: number;
-  title?: string;
-  status: "DA_KY" | "CHUA_KY";
-  fileName: string;
-  submittedAt: string;
-  unit: {
-    id: number;
-    name: string;
-  };
-}
-
-export interface HistoryGroup {
-  groupId: number;
-  title: string;
-  week: number | null;
-  month: number;
-  submittedAt: string;
-  status: "DA_KY" | "CHUA_KY";
-
-  // ===== CŨ – GIỮ ĐỂ FALLBACK DATA CŨ =====
-  assignedBy?: "LU_DOAN" | "TIEU_DOAN" | "DAI_DOI" | null;
-
-  // ===== MỚI – ĐƠN VỊ GIAO CỤ THỂ =====
-  assignedByUnitId?: number | null;
-  assignedByUnitName?: string | null;
-  assignedByUnitType?: "LU_DOAN" | "TIEU_DOAN" | "DAI_DOI" | null;
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
-
-/* =========================
-   📊 STATS
-========================= */
-const getMonthlyStats = async () => {
-  const res = await axiosClient.get("/lesson-plans/stats/monthly");
-  return res.data;
-};
-
-/* =========================
-   📦 MAIN API
-========================= */
 const lessonApi = {
   /* ===== LIST ===== */
   async getAll(): Promise<Lesson[]> {
@@ -85,7 +16,13 @@ const lessonApi = {
   },
 
   async getVisible(): Promise<VisibleLesson[]> {
-    const res = await axiosClient.get("/lesson-plans/visible");
+    const res = await axiosClient.get("/lesson-plans/visible", {
+      headers: {
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+      },
+      params: { _t: Date.now() },
+    });
     return res.data;
   },
 
@@ -94,9 +31,13 @@ const lessonApi = {
     const res = await axiosClient.post("/lesson-plans/upload", formData);
     return res.data;
   },
-
-  /* ===== TEMPLATE (ADMIN / ALL USER) ===== */
-
+  // Hàm cập nhật trạng thái phê duyệt ký số của cấp trên
+  updateStatus: (id: number, data: { status: 'DA_KY' | 'CHUA_KY'; signatureId?: number | null }) => {
+    return axiosClient.patch(`/lesson-plans/${id}/status`, data);
+  },
+  updateValid: (  id: number,  data: {    status: LessonPlanValidStatus; note: string }, ) => { 
+    return axiosClient.patch(  `/lesson-plans/${id}/valid`, data );
+  },
   // 📘 Lấy danh sách template
   async getTemplates(params?:  {
     keyword?: string;
@@ -179,10 +120,45 @@ const lessonApi = {
       finalFileName
     );
   },
+  // 📥 Download template / lesson (ZIP)
+  async downloadGroupZip(id: number, fileName?: string) {
+    const res = await axiosClient.get(
+      `/lesson-plans/download/${id}`,
+      { responseType: "blob" }
+    );
+
+    const blob = new Blob([res.data], { type: "application/zip" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName || "giao_an.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+  },
+  async downloadGroup(id: number)  {
+    const res = await axiosClient.get(
+      `/lesson-plans/downloadSingle/${id}`,
+      { responseType: "blob" }
+    );
+  
+    const blob = new Blob([res.data], { type: "application/zip" });
+    const url = URL.createObjectURL(blob);
+  
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "giao_an.zip";
+    a.click();
+  
+    URL.revokeObjectURL(url);
+  },
   /* ===== HISTORY (GROUP) ===== */
   async getHistory(
     page = 1,
-    limit = 10
+    limit = 20
   ): Promise<{ data: HistoryGroup[]; total: number }> {
     const res = await axiosClient.get("/lesson-plans/history", {
       params: { page, limit },
@@ -191,13 +167,11 @@ const lessonApi = {
   },
 
   /* ===== GROUP ===== */
-  removeGroup(groupId: number) {
-    return axiosClient.delete(`/lesson-plans/group/${groupId}`);
+  removeGroup(groupId: number, reason?: string) {
+    return axiosClient.delete(`/lesson-plans/group/${groupId}`, 
+      {data: {reason},}
+    );
   },
-
-  
-
-
 
   /* ===== SEARCH ===== */
   async searchGroups(params: {
@@ -223,8 +197,39 @@ const lessonApi = {
     return axiosClient.get("/lesson-plans/dashboard/recent-lu-doan");
   },
 
+  async getPendingApprovals(approverId: number): Promise<{ data: ILessonPlan[] }> {
+    if (!approverId || isNaN(approverId)) {
+      console.warn("getPendingApprovals: approverId truyền vào không hợp lệ", approverId);
+      return { data: [] };
+    }
+    const res = await axiosClient.get("/lesson-plans/approvals/pending", {
+      params: { approverId }
+    });
+    return {
+      data: Array.isArray(res.data) ? res.data : (res.data?.data || [])
+    };
+  },
 
 
+  async getApprovalHistory(): Promise<{ data: ILessonPlan[] }> {
+    const res = await axiosClient.get("/lesson-plans/approvals/history");
+    return {
+      data: Array.isArray(res.data) ? res.data : (res.data?.data || [])
+    };
+  },
+
+  async approveLessonPlan(id: number, pinHash: string): Promise<any> {
+    return await axiosClient.patch(`/lesson-plans/${id}/approve`, { pinHash });
+  },
+  
+  async previewLesson(id: number): Promise<string> {
+    const res = await axiosClient.get(`/lesson-plans/${id}/preview`, {
+      responseType: "blob",
+    });
+    const contentType = res.headers["content-type"] || "application/octet-stream";
+    const blob = new Blob([res.data], { type: contentType });
+    return URL.createObjectURL(blob);
+  },
 };
 
 export default lessonApi;

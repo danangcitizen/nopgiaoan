@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { notificationApi } from "../api/notificationApi";
 import { AppNotification } from "../types/notification";
+import { Dispatch, SetStateAction } from "react";
 
 interface Props {
   onClose: () => void;
-  reloadCount: () => void;
+  reloadCount: () => Promise<void>;
+  setCount: Dispatch<SetStateAction<number>>; // 🎯 BỔ SUNG TRƯỜNG NÀY VÀO ĐÂY
 }
 
-export default function NotificationDropdown({ onClose, reloadCount }: Props) {
+export default function NotificationDropdown({ onClose, reloadCount, setCount }: Props) {
   const [data, setData] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -49,6 +51,22 @@ export default function NotificationDropdown({ onClose, reloadCount }: Props) {
         navigate(`/upload?tab=upload&deadlineId=${n.refId}`);
         return;
       }
+      if (n.refType === "REJECT") {
+        navigate(`/upload?tab=history`);
+        return;
+      }
+      if (n.refType === "RESET_PIN_REQUIRED") { 
+        navigate(`/profile`);
+        return;
+      }
+      if (n.refType === "DEFAULT_SIGNATURE_PIN_REQUIRED_CHANGED") {
+        navigate(`/profile`);
+        return;
+      }
+      if (n.refType === "SIGNATURE_PIN_FIRST") {
+        navigate(`/profile`);
+        return;
+      }
 
       // fallback (nếu sau này có type khác)
       navigate("/notifications");
@@ -60,6 +78,7 @@ export default function NotificationDropdown({ onClose, reloadCount }: Props) {
   const handleReadAll = async () => {
     try {
       await notificationApi.readAll();
+      setCount(0);
       reloadCount();
       await loadData();
     } catch (err) {
@@ -151,7 +170,7 @@ export default function NotificationDropdown({ onClose, reloadCount }: Props) {
                   hover:bg-gray-50
                   ${!n.isRead ? "bg-blue-50/60" : ""}
                 `}
-              >
+              > 
                 <div className="flex justify-between items-start gap-2">
                   <div className="text-sm font-medium text-gray-800">
                     {n.title}

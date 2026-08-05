@@ -1,16 +1,5 @@
-// src/deadlines/deadlines.controller.ts
 import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Req,
-  UseGuards,
-  UseInterceptors,
-  Query
+  Body,  Controller,  Delete,  Get,  Param,  Patch,  Post,  Req,  UseGuards,  UseInterceptors,  Query
 } from '@nestjs/common';
 import { DeadlinesService } from './deadlines.service';
 import { CreateDeadlineDto } from './dto/create-deadline.dto';
@@ -33,17 +22,17 @@ export class DeadlinesController {
   //   return this.deadlinesService.create(dto);
   // }
   @Post()
-@UseGuards(JwtAuthGuard)
-create(@Body() dto: CreateDeadlineDto, @Req() req) {
-  return this.deadlinesService.create(dto, req.user); 
-}
+  @UseGuards(JwtAuthGuard)
+  create(@Body() dto: CreateDeadlineDto, @Req() req) {
+    return this.deadlinesService.create(dto, req.user); 
+  }
 
   @Get()
-@Roles('ADMIN')
-async findAll() {
-  const data = await this.deadlinesService.findAll();
-  return data;
-}
+  @Roles('ADMIN')
+  async findAll() {
+    const data = await this.deadlinesService.findAll();
+    return data;
+  }
 
   @Patch(':id')
   @Roles('ADMIN')
@@ -59,12 +48,13 @@ async findAll() {
 
   // 🔥 USER xem deadline của ĐƠN VỊ MÌNH
   @Get('my')
-@UseGuards(JwtAuthGuard)
-async findMy(@Req() req) {
-  const data = await this.deadlinesService.getForUnit(req.user.unitId);
-  
-  return data;
-}
+  @UseGuards(JwtAuthGuard)
+  async findMy(@Req() req) {
+    const data = await this.deadlinesService.getForUnit(req.user.unitId);
+    
+    return data;
+  }
+
  @Get("nearest")
   async getNearestDeadline(@Req() req: any) {
     
@@ -73,18 +63,16 @@ async findMy(@Req() req) {
 
 
   @Get('by-unit/:unitId')
-getForUnit(@Param('unitId') unitId: number) {
-  return this.deadlinesService.getForUnit(unitId);
-}
-
+  getForUnit(@Param('unitId') unitId: number) {
+    return this.deadlinesService.getForUnit(unitId);
+  }
 
 // ============================================================
   // 📌 API THỐNG KÊ ĐỊNH MỨC TIỂU ĐOÀN (MỚI THÊM)
-  // ============================================================
   @Get('stats/units') // Đổi từ 'stats/battalion' thành 'stats/units' để khớp với FE
   async getUnitStats(@Query('type') type: string) {
     // Nếu không truyền type, mặc định lấy TIEU_DOAN
-    const unitType = type || 'TIEU_DOAN';
+    const unitType = type || 'TIEU_DOAN' ;
     return await this.deadlinesService.getUnitStatsByType(unitType);
   }
 }

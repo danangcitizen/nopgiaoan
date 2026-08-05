@@ -160,7 +160,7 @@ export class AuthController {
   }
 
   // =========================
-  // 📜 MY RESET LOGS
+  // 📜 MY AUDIT LOGS
   // =========================
   @UseGuards(JwtAuthGuard)
   @Get("getMyLogs")

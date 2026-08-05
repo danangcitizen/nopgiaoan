@@ -40,7 +40,7 @@ export default function Notifications() {
   }, [filter, fromDate, toDate]);
 
   // ===== CLICK NOTIFICATION =====
-  const handleClick = async (n: AppNotification) => {
+  const handleClick = async (n: AppNotification) => { // LESSON_PLAN
     try {
       if (!n.isRead) {
         await notificationApi.markRead(n.id);
@@ -53,6 +53,10 @@ export default function Notifications() {
 
       if (n.refType === "DEADLINE" && n.refId) {
         navigate(`/upload?tab=upload&deadlineId=${n.refId}`);
+        return;
+      }
+      if (n.refType === "REJECT" && n.refId) {
+        navigate(`/upload?tab=history`);
         return;
       }
 
@@ -197,7 +201,7 @@ export default function Notifications() {
             >
               <div className="flex items-start gap-3">
                 {/* ICON */}
-                <div className="mt-1 text-lg">📌</div>
+                <div className="mt-1 text-lg"></div>
 
                 {/* CONTENT */}
                 <div className="flex-1">

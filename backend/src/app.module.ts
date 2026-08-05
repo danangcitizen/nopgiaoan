@@ -13,23 +13,46 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/Guard/jwt-auth.guard';
 import { UserActivityModule } from './common/interceptors/user-activity.module';
 import { DigitalSignaturesModule } from 'src/digital-signatures/digital-signature.module';
+import { join } from 'path';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { ApprovalLogsModule } from 'src/approval-logs/approval-logs.module';
+import { AuditLog } from 'src/audit-logs/AuditLog.entity';
+import { LessonPlan } from 'src/lesson-plans/lesson-plan.entity';
+import { ApprovalLog } from 'src/approval-logs/approval-log.entity';
+import { AccountModule } from 'src/accounts/account.module';
+import { PositionModule } from 'src/positions/position.module';
+import { AuditLogModule } from 'src/audit-logs/auditLog.module';
 
 @Module({
   imports: [
+    // ✨ CẤU HÌNH PHỤC VỤ FILE TĨNH (STATIC FILES)
+    ServeStaticModule.forRoot({
+      // Trỏ ra thư mục 'uploads' nằm ở gốc của dự án backend
+      rootPath: join(process.cwd(), 'uploads'), 
+      
+      // Đường dẫn ảo trên URL trình duyệt (khớp với URL bạn đang gọi)
+      serveRoot: '/uploads', 
+    }),
     ConfigModule.forRoot({ isGlobal: true }),
+
     DigitalSignaturesModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'mysql',
+        type: 'mssql',
         host: config.get('DB_HOST'),
         port: Number(config.get('DB_PORT')),
         username: config.get('DB_USER'),
         password: config.get('DB_PASS'),
         database: config.get('DB_NAME'),
         autoLoadEntities: true,
+        // entities: [LessonPlan, ApprovalLog],
         synchronize: false,
+        options: {
+          encrypt: false,
+          trustServerCertificate: true,
+        },
       }),
       
     }),
@@ -42,6 +65,10 @@ import { DigitalSignaturesModule } from 'src/digital-signatures/digital-signatur
     LessonPlansModule,
     DeadlinesModule,
     AuthModule,
+    ApprovalLogsModule,
+    AccountModule,
+    PositionModule,
+    AuditLogModule
   ],
   providers: [
     {

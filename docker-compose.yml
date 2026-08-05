@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "3000:3000"
+    environment:
+      - IMAGE_SERVICE_URL=http://image-service:8002
+    networks:
+      - app-network
+
+  image-service:
+    build: ./image-service
+    container_name: image-service
+    ports:
+      - "8002:8002"
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+      - image-service
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

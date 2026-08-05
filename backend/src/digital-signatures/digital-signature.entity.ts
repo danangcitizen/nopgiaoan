@@ -1,28 +1,51 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { User } from '../users/user.entity'; // Đảm bảo đường dẫn đúng với project của bạn
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, AfterLoad } from "typeorm";
+import { User } from "../users/user.entity";
 
-@Entity('digital_signatures')
+@Entity("digital_signatures")
 export class DigitalSignature {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
-  signatureUrl: string; // Lưu path file: /uploads/signatures/user_1_sig.png
-
-  @Column({ default: true })
-  isActive: boolean;
-
-  @OneToOne(() => User, (user) => user.digitalSignature)
+  @ManyToOne(() => User, (user) => user.digitalSignature, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'userId' })
   user: User;
 
-  @Column()
+  @Column({ type: "int" })
   userId: number;
 
-  @CreateDateColumn()
+  @Column({ name: "imagePath", type: "nvarchar", length: 255 })
+  imagePath: string;
+
+  @Column({
+    type: "nvarchar",
+    length: 255,
+    nullable: true,
+    select: true,
+  })
+  pinHash: string;
+
+  @Column({ type: "bit", default: true })
+  mustChangePin: boolean;
+
+  @CreateDateColumn({ type: "datetime2", default: () => "GETDATE()" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "datetime2", default: () => "GETDATE()" })
   updatedAt: Date;
 
+  @DeleteDateColumn({ type: "datetime2", nullable: true })
+  deletedAt?: Date;
+
+  @AfterLoad()
+  formatUrl() {
+    if (!this.imagePath) return;
+    if (this.imagePath.startsWith("http://") || this.imagePath.startsWith("https://")) {
+      return;
+    }
+    const baseUrl = process.env.BACKEND_URL || "http://localhost:3000";
+    this.imagePath = `${baseUrl}/${this.imagePath.replace(/^\/+/, "")}`;
+  }
 }
+

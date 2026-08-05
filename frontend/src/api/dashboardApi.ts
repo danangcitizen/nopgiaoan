@@ -37,7 +37,7 @@ export interface RecentLessonGroup {
   // ===== ĐƠN VỊ GIAO (MỚI) =====
   assignedByUnitId?: number | null;
   assignedByUnitName?: string | null;
-  assignedByUnitType?: "LU_DOAN" | "TIEU_DOAN" | "DAI_DOI" | null;
+  assignedByUnitType?: "LU_DOAN" | "TIEU_DOAN" | "DAI_DOI" | "LU_DOAN_C_UY" | "TIEU_DOAN_CTV" | null;
 
   // ===== GIÁO ÁN =====
   week: number;
@@ -49,9 +49,6 @@ export interface RecentLessonGroup {
 
   submittedAt: string;
 }
-
-
-
 
 export interface NotificationItem {
   message: string;
@@ -75,6 +72,14 @@ const dashboardApi = {
   //   const data = Array.isArray(res.data) ? res.data : [];
   //   return data.slice(0, 10); // Lấy 10 bài mới nhất
   // },
+  getStats: (params: {
+    year: number;
+    month?: number;
+    week?: number;
+  }) => axiosClient
+        .get("/dashboard/stats", { params })
+        .then(res => res.data),
+
   downloadGroup: async (groupId: number) => {
     return axiosClient.get(
       `/lesson-plans/download-group/${groupId}`,

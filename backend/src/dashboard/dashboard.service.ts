@@ -1,27 +1,185 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
-import { LessonPlan } from '../lesson-plans/lesson-plan.entity';
+import { Repository, Between, FindOptionsWhere, In } from 'typeorm';
+import { LessonPlan, LessonPlanValidStatus } from '../lesson-plans/lesson-plan.entity';
 import { Unit, UnitType } from '../units/unit.entity';
 import { Deadline } from '../deadlines/deadline.entity';
 import { getWeekNumber } from '../common/utils/date.util';
+import { GetLessonStatsDto } from 'src/lesson-plans/dto/create-lesson-plan.dto';
+import { UnitsService } from 'src/units/units.service';
+import { UnitStat } from 'src/dashboard/types/unit-stat';
+
+
 
 @Injectable()
 export class DashboardService {
+
   constructor(
     @InjectRepository(LessonPlan)
-    private lessonRepo: Repository<LessonPlan>,
-
+    private readonly lessonRepo: Repository<LessonPlan>,
+  
     @InjectRepository(Unit)
-    private unitRepo: Repository<Unit>,
-
+    private readonly unitRepo: Repository<Unit>,
+  
     @InjectRepository(Deadline)
-    private deadlineRepo: Repository<Deadline>,
+    private readonly deadlineRepo: Repository<Deadline>,
+  
+    private readonly unitsService: UnitsService,
   ) {}
 
-  // ============================
-  // 📌 1) Tổng quan hệ thống
-  // ============================
+  async getStats(dto: GetLessonStatsDto, user: any) {
+    // 1. Lấy danh sách toàn bộ Unit mà user này có quyền nhìn thấy
+    const visibleUnitIds = await this.unitsService.getVisibleUnitIds(user);
+    const visibleUnits = await this.unitRepo.find({
+      where: { id: In(visibleUnitIds) },
+    });
+  
+    const unitIds = visibleUnits.map((u) => u.id);
+  
+    if (unitIds.length === 0) {
+      return {
+        totalRequired: 0,
+        submitted: 0,
+        signed: 0,
+        percentApproved: 0,
+        percentFailed: 0,
+        details: [] as UnitStat[],
+      };
+    }
+  
+    // 2. Xác định thời gian filter (nếu không truyền thì lấy năm/tháng hiện tại)
+    const now = new Date();
+    const year = dto.year ?? now.getFullYear();
+    const month = dto.month ;
+    const week = dto.week;
+  
+    // 3. Lấy Deadlines theo CÙNG kỳ với lessons (đồng bộ year/month/week)
+    const deadlineWhere: FindOptionsWhere<any> = {
+      unitId: In(unitIds),
+      year,
+      month,
+    };
+    if (week) deadlineWhere.week = week;
+  
+    const deadlines = await this.deadlineRepo.find({ where: deadlineWhere });
+ 
+    const lessonWhere: FindOptionsWhere<LessonPlan> = {
+      unitId: In(unitIds),
+      type: "SUBMISSION",
+      year,
+      month,
+    };
+    if (week) lessonWhere.week = week;
+  
+    const lessons = await this.lessonRepo.find({
+      where: lessonWhere,
+      select: {
+        id: true,
+        unitId: true,
+        status: true,
+        isValid: true,
+        submittedAt: true,
+        approvedAt: true,
+      },
+    });
+    const deadlinesByUnit = new Map<number, typeof deadlines>();
+    for (const d of deadlines) {
+      const arr = deadlinesByUnit.get(d.unitId) ?? [];
+      arr.push(d);
+      deadlinesByUnit.set(d.unitId, arr);
+    }
+
+    const lessonsByUnit = new Map<number, typeof lessons>();
+    for (const l of lessons) {
+      if (l.unitId == null) continue; // bỏ qua lesson không có unitId (dữ liệu lỗi)
+      const arr = lessonsByUnit.get(l.unitId) ?? [];
+      arr.push(l);
+      lessonsByUnit.set(l.unitId, arr);
+    }
+  
+    const nowTs = Date.now();
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+  
+    const details: UnitStat[] = visibleUnits.map((unit) => {
+      const unitDeadlines = deadlinesByUnit.get(unit.id) ?? [];
+      const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+  
+      const signed = unitLessons.filter((l) => l.status === "DA_KY");
+      const pending = unitLessons.filter((l) => l.status === "CHUA_KY");
+      const failed = pending.filter(
+        (l) => l.isValid !== LessonPlanValidStatus.VALID
+      );
+
+      const approvalDurations = signed
+      .filter(
+        (l): l is typeof l & { submittedAt: Date; approvedAt: Date } =>
+          l.submittedAt != null && l.approvedAt != null
+      )
+      .map(
+        (l) =>
+          (l.approvedAt.getTime() - l.submittedAt.getTime()) / MS_PER_DAY
+      );
+      const averageTimeApproved =
+        approvalDurations.length === 0
+          ? 0
+          : Math.round(
+              (approvalDurations.reduce((s, v) => s + v, 0) /
+                approvalDurations.length) *
+                10
+            ) / 10;
+  
+      return {
+        unitId: unit.id,
+        unitName: unit.name,
+        parentId: unit.parentId,
+        level: unit.type,
+        totalRequiredLessons: unitDeadlines.reduce(
+          (sum, d) => sum + d.requiredCount,
+          0
+        ),
+        submittedLessons: unitLessons.length,
+        pendingApprovedLessons: pending.length,
+        signedLessons: signed.length,
+        percentApproved:
+          unitLessons.length === 0
+            ? 0
+            : Math.round((signed.length / unitLessons.length) * 100),
+        percentFailed:
+          unitLessons.length === 0
+            ? 0
+            : Math.round((failed.length / unitLessons.length) * 100),
+        averageTimeApproved,
+        expiringDeadlines: unitDeadlines.filter(
+          (d) =>
+            d.dueDate && (d.dueDate.getTime() - nowTs) / MS_PER_DAY <= 3
+        ).length,
+      };
+    });
+  
+    // 7. Tính toán các biến Tổng hệ thống
+    const totalRequired = deadlines.reduce((sum, d) => sum + d.requiredCount, 0);
+    const totalSubmitted = lessons.length;
+    const totalSigned = lessons.filter((l) => l.status === "DA_KY").length;
+    const totalFailed = lessons.filter(
+      (l) => l.status === "CHUA_KY" && l.isValid !== LessonPlanValidStatus.VALID
+    ).length;
+  
+    return {
+      totalRequired,
+      submitted: totalSubmitted,
+      signed: totalSigned,
+      percentApproved:
+        totalSubmitted === 0
+          ? 0
+          : Math.round((totalSigned / totalSubmitted) * 100),
+      percentFailed:
+        totalSubmitted === 0
+          ? 0
+          : Math.round((totalFailed / totalSubmitted) * 100),
+      details, // ✅ trả về mảng đã tính, không hardcode []
+    };
+  }
+  
   async getSummary() {
     const submitted = await this.lessonRepo.count();
     const signed = await this.lessonRepo.count({ where: { status: 'DA_KY' } });
@@ -54,12 +212,7 @@ export class DashboardService {
       unsubmitted,
     };
   }
-  
-  
-  
-  // ============================
-  // 📌 2) Tiến độ nộp theo đơn vị
-  // ============================
+
   async getUnitProgress(unitId: number) {
   // 1️⃣ Lấy toàn bộ deadline
   const deadlines = await this.deadlineRepo.find({
@@ -105,11 +258,6 @@ export class DashboardService {
   };
 }
 
-
-
-  // ============================
-  // 📌 3) Lấy hạn nộp tuần hiện tại
-  // ============================
   async getCurrentWeekDeadline() {
     const now = new Date();
     const week = getWeekNumber(now);
@@ -124,9 +272,6 @@ export class DashboardService {
     return deadline || null;
   }
 
-  // ============================
-  // 📌 4) Lấy toàn bộ hạn nộp + trạng thái
-  // ============================
   async getWeekDeadlines() {
     const today = new Date();
     const weekDeadlines = await this.deadlineRepo.find({ relations: ['unit'] });
@@ -155,9 +300,6 @@ export class DashboardService {
     });
   }
 
-  // ============================
-  // 📌 5) Đơn vị chưa nộp tuần hiện tại
-  // ============================
   async getUnsubmittedUnits() {
     const now = new Date();
   
@@ -194,11 +336,6 @@ export class DashboardService {
     };
   }
   
-
-  // ============================
-  // 📌 6) Giáo án nộp gần đây
-  // ============================
-  // lesson-plans.service.ts
 async getRecentGroups(limit = 10) {
   return this.lessonRepo
     .createQueryBuilder("lp")
@@ -234,13 +371,6 @@ async getRecentGroups(limit = 10) {
     .getRawMany();
 }
 
-
-
-
-
-  // ============================
-  // 📌 7) Thông báo hệ thống (demo)
-  // ============================
   getNotifications() {
     return [
       { message: 'Cập nhật hạn nộp tuần 3', timeAgo: '20 phút trước' },
@@ -262,11 +392,6 @@ async getRecentGroups(limit = 10) {
     59,
     59
   );
-
-  // ======================
-  // 1️⃣ TRUNG / ĐẠI / TIỂU
-  // → đếm CHÍNH MÌNH NỘP
-  // ======================
   if (user.unitType !== UnitType.LU_DOAN) {
     const count = await this.lessonRepo.count({
       where: {
@@ -280,12 +405,6 @@ async getRecentGroups(limit = 10) {
       count,
     };
   }
-
-  // ======================
-  // 2️⃣ LỮ ĐOÀN
-  // → đếm hồ sơ nộp theo
-  // DEADLINE DO LỮ ĐOÀN GIAO
-  // ======================
   const count = await this.lessonRepo
     .createQueryBuilder("lp")
     .innerJoin("lp.deadline", "d")
@@ -303,5 +422,7 @@ async getRecentGroups(limit = 10) {
     count,
   };
 }
+
+
 
 }

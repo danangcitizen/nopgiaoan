@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
-import { User, LogOut, Bell } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
+import { User, LogOut, Sun, Moon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import NotificationBell from "../components/NotificationBell";
 import logo from "../images/logo575.webp";
 
 const Topbar = () => {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -33,8 +35,9 @@ const Topbar = () => {
       className="
         sticky top-0 z-50 h-14
         relative 
-        border-b border-white/10
-        bg-[#0b1422]
+        border-b border-slate-200 dark:border-white/10
+        bg-white dark:bg-[#0b1422]
+        transition-colors
       "
     >
       {/* 🌊 Sóng thông tin */}
@@ -58,28 +61,45 @@ const Topbar = () => {
         {/* LEFT: LOGO + TITLE */}
         <div className="flex items-center gap-3">
           <img
-  src={logo}
-  alt="575"
-  className="
-    h-8 w-8
-    rounded-full
-    object-cover
-    shadow-sm
-  "
-/>
+            src={logo}
+            alt="575"
+            className="
+              h-8 w-8
+              rounded-full
+              object-cover
+              shadow-sm
+            "
+          />
 
           <div className="leading-tight">
-            <div className="text-gray-100 font-semibold tracking-wide">
+            <div className="text-slate-900 dark:text-gray-100 font-semibold tracking-wide">
               HỆ THỐNG NỘP GIÁO ÁN
             </div>
-            <div className="text-[11px] text-green-400">
+            <div className="text-[11px] text-green-600 dark:text-green-400">
               Kịp thời – Chính xác – Bí mật – An toàn
             </div>
           </div>
         </div>
 
         {/* RIGHT: ACTIONS */}
-        <div className="flex items-center gap-4 text-gray-200">
+        <div className="flex items-center gap-4 text-slate-700 dark:text-gray-200">
+          {/* 🌗 Theme toggle */}
+          <button
+            onClick={toggleTheme}
+            title={theme === "dark" ? "Chuyển sang Light mode" : "Chuyển sang Dark mode"}
+            className="
+              p-2 rounded-lg
+              hover:bg-slate-100 dark:hover:bg-white/10
+              transition
+            "
+          >
+            {theme === "dark" ? (
+              <Sun className="w-5 h-5 text-yellow-400" />
+            ) : (
+              <Moon className="w-5 h-5 text-slate-700" />
+            )}
+          </button>
+
           {/* 🔔 Notification */}
           <NotificationBell />
 
@@ -90,8 +110,8 @@ const Topbar = () => {
               className="
                 flex items-center gap-2
                 px-3 py-2 rounded-lg
-                hover:bg-white/10 transition
-                text-sm font-medium text-gray-100
+                hover:bg-slate-100 dark:hover:bg-white/10 transition
+                text-sm font-medium text-slate-900 dark:text-gray-100
               "
             >
               {/* Avatar */}
@@ -118,8 +138,8 @@ const Topbar = () => {
               <div
                 className="
                   absolute right-0 mt-2 w-44
-                  bg-[#0f1f35]
-                  border border-white/10
+                  bg-white dark:bg-[#0f1f35]
+                  border border-slate-200 dark:border-white/10
                   rounded-lg shadow-lg
                   overflow-hidden z-50
                 "
@@ -132,8 +152,8 @@ const Topbar = () => {
                   className="
                     flex items-center gap-2
                     px-4 py-2 w-full
-                    text-sm text-gray-200
-                    hover:bg-white/10
+                    text-sm text-slate-700 dark:text-gray-200
+                    hover:bg-slate-100 dark:hover:bg-white/10
                   "
                 >
                   <User className="w-4 h-4" />
@@ -145,8 +165,8 @@ const Topbar = () => {
                   className="
                     flex items-center gap-2
                     px-4 py-2 w-full
-                    text-sm text-red-400
-                    hover:bg-red-500/10
+                    text-sm text-red-500 dark:text-red-400
+                    hover:bg-red-50 dark:hover:bg-red-500/10
                   "
                 >
                   <LogOut className="w-4 h-4" />

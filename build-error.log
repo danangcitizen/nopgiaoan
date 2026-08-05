@@ -1,0 +1,115 @@
+time="2026-07-13T16:07:03+07:00" level=warning msg="C:\\Lesson_plans02\\docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Image lesson_plans02-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.40kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B 0.1s
+#2 transferring dockerfile: 356B 0.3s done
+#2 DONE 0.4s
+
+#3 [internal] load metadata for docker.io/library/nginx:alpine
+#3 ...
+
+#4 [auth] library/nginx:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [auth] library/node:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [internal] load metadata for docker.io/library/node:20-alpine
+#6 ...
+
+#3 [internal] load metadata for docker.io/library/nginx:alpine
+#3 DONE 3.1s
+
+#6 [internal] load metadata for docker.io/library/node:20-alpine
+#6 DONE 3.2s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 2B 0.0s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 DONE 0.0s
+
+#9 [stage-1 1/2] FROM docker.io/library/nginx:alpine@sha256:54f2a904c251d5a34adf545a72d32515a15e08418dae0266e23be2e18c66fefa
+#9 resolve docker.io/library/nginx:alpine@sha256:54f2a904c251d5a34adf545a72d32515a15e08418dae0266e23be2e18c66fefa 0.1s done
+#9 CACHED
+
+#10 [build 1/6] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#10 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.1s done
+#10 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 2.23MB 4.8s
+#8 transferring context: 2.57MB 5.5s done
+#8 DONE 5.8s
+
+#11 [build 2/6] WORKDIR /app
+#11 CACHED
+
+#12 [build 3/6] COPY package*.json ./
+#12 CACHED
+
+#13 [build 4/6] RUN npm install
+#13 CACHED
+
+#14 [build 5/6] COPY . .
+#14 DONE 27.7s
+
+#15 [build 6/6] RUN npm run build
+#15 1.225 
+#15 1.225 > front-end@0.0.0 build
+#15 1.225 > tsc && vite build
+#15 1.225 
+#15 31.89 src/pages/Profile.tsx(300,31): error TS2339: Property 'height' does not exist on type 'unknown'.
+#15 31.90 src/pages/Profile.tsx(300,44): error TS2339: Property 'width' does not exist on type 'unknown'.
+#15 31.90 src/pages/Profile.tsx(301,32): error TS2339: Property 'width' does not exist on type 'unknown'.
+#15 31.90 src/pages/Profile.tsx(301,44): error TS2339: Property 'height' does not exist on type 'unknown'.
+#15 31.90 src/pages/Profile.tsx(306,19): error TS2769: No overload matches this call.
+#15 31.90   Overload 1 of 6, '(image: CanvasImageSource, dx: number, dy: number): void', gave the following error.
+#15 31.90     Argument of type 'unknown' is not assignable to parameter of type 'CanvasImageSource'.
+#15 31.90   Overload 2 of 6, '(image: CanvasImageSource, dx: number, dy: number): void', gave the following error.
+#15 31.90     Argument of type 'unknown' is not assignable to parameter of type 'CanvasImageSource'.
+#15 31.90 src/pages/Profile.tsx(306,29): error TS2339: Property 'width' does not exist on type 'unknown'.
+#15 31.90 src/pages/Profile.tsx(306,45): error TS2339: Property 'height' does not exist on type 'unknown'.
+#15 31.90 src/pages/Profile.tsx(309,22): error TS2322: Type 'unknown' is not assignable to type 'BlobPart'.
+#15 31.90 src/utils/downloadZip.ts(7,34): error TS2339: Property 'data' does not exist on type 'void'.
+#15 ERROR: process "/bin/sh -c npm run build" did not complete successfully: exit code: 2
+------
+ > [build 6/6] RUN npm run build:
+31.90 src/pages/Profile.tsx(301,44): error TS2339: Property 'height' does not exist on type 'unknown'.
+31.90 src/pages/Profile.tsx(306,19): error TS2769: No overload matches this call.
+31.90   Overload 1 of 6, '(image: CanvasImageSource, dx: number, dy: number): void', gave the following error.
+31.90     Argument of type 'unknown' is not assignable to parameter of type 'CanvasImageSource'.
+31.90   Overload 2 of 6, '(image: CanvasImageSource, dx: number, dy: number): void', gave the following error.
+31.90     Argument of type 'unknown' is not assignable to parameter of type 'CanvasImageSource'.
+31.90 src/pages/Profile.tsx(306,29): error TS2339: Property 'width' does not exist on type 'unknown'.
+31.90 src/pages/Profile.tsx(306,45): error TS2339: Property 'height' does not exist on type 'unknown'.
+31.90 src/pages/Profile.tsx(309,22): error TS2322: Type 'unknown' is not assignable to type 'BlobPart'.
+31.90 src/utils/downloadZip.ts(7,34): error TS2339: Property 'data' does not exist on type 'void'.
+------
+Dockerfile:10
+
+--------------------
+
+   8 |     
+
+   9 |     COPY . .
+
+  10 | >>> RUN npm run build
+
+  11 |     
+
+  12 |     # Serve stage - dùng nginx nhẹ để serve static build
+
+--------------------
+
+failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 2
+
+
+
+View build details: docker-desktop://dashboard/build/default/default/s78k72hb1r28bqn4bbj1tynat
+
