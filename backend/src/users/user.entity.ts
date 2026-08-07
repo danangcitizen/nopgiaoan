@@ -4,14 +4,15 @@ import {
   Column,
   ManyToOne,
   OneToMany,
-  OneToOne,    // 👈 Thêm dòng này
-  JoinColumn   // 👈 Thêm dòng này
+  OneToOne, // 👈 Thêm dòng này
+  JoinColumn, // 👈 Thêm dòng này
 } from "typeorm";
 import { Unit } from "../units/unit.entity";
 import { LessonPlan } from "../lesson-plans/lesson-plan.entity";
 import { Exclude } from "class-transformer";
 import { Notification } from "src/notification/notification.entity";
 import { DigitalSignature } from "src/digital-signatures/digital-signature.entity";
+import { TrainingPlanImport } from "src/training/training-plan-import/training-plan-import.entity";
 
 @Entity("users")
 export class User {
@@ -20,8 +21,8 @@ export class User {
 
   @Column({ type: "nvarchar", length: 100 })
   username: string;
-  
-  @Column({ name: 'fullName', type: 'nvarchar', length: 100, nullable: true })
+
+  @Column({ name: "fullName", type: "nvarchar", length: 100, nullable: true })
   fullName: string;
 
   @Column({ type: "nvarchar", length: 100, nullable: true })
@@ -58,6 +59,9 @@ export class User {
   @OneToMany(() => LessonPlan, (lp) => lp.submittedBy)
   lessonPlans: LessonPlan[];
 
+  @OneToMany(() => TrainingPlanImport, (trainingImport) => trainingImport.createdBy)
+  imports: TrainingPlanImport[];
+
   @OneToMany(() => Notification, (notification) => notification.user) // Dùng () => Notification
   notifications: Notification[];
 
@@ -70,4 +74,3 @@ export class User {
   @OneToOne(() => DigitalSignature, (sig) => sig.user)
   digitalSignature: DigitalSignature;
 }
-

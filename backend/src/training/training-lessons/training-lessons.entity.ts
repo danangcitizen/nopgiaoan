@@ -1,12 +1,14 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from "typeorm";
 
-import { TrainingObject } from "src/training/training-objects/training-object.entity";
+import { TrainingObject } from "src/training/training-object/training-object.entity";
 
 import { LessonCategory } from "src/training/lesson-categories/lesson-category.entity";
 
 import { TrainingSchedule } from "src/training/training-schedules/training-schedules.entity";
+import { LessonPlanMaterial } from "src/training/lesson-plan-materials/lesson-plan-materials.entity";
+import { LessonPlanFile } from "src/training/lesson-plan-files/lesson-plan-files.entity";
 
-@Entity("training-lessons")
+@Entity("training_lessons")
 export class TrainingLesson {
   @PrimaryGeneratedColumn()
   id: number;
@@ -25,7 +27,7 @@ export class TrainingLesson {
     nullable: false,
   })
   @JoinColumn({
-    name: "training_object_id",
+    name: "trainingObjectId",
   })
   trainingObject: TrainingObject;
 
@@ -36,7 +38,7 @@ export class TrainingLesson {
     nullable: false,
   })
   @JoinColumn({
-    name: "category_id",
+    name: "categoryId",
   })
   category: LessonCategory;
 
@@ -58,4 +60,10 @@ export class TrainingLesson {
 
   @OneToMany(() => TrainingSchedule, (schedule) => schedule.lesson)
   schedules: TrainingSchedule[];
+
+  @OneToMany(() => LessonPlanMaterial, (material) => material.lesson)
+  materials: LessonPlanMaterial[];
+
+  @OneToMany(() => LessonPlanFile, (file) => file.lesson)
+  files: LessonPlanFile[];
 }

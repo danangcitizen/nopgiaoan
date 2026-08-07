@@ -1,15 +1,9 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  CreateDateColumn,
-  JoinColumn,
-  Index,
-} from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, JoinColumn, OneToMany, Index } from "typeorm";
 import { Unit } from "../units/unit.entity";
 import { User } from "../users/user.entity";
 import { Deadline } from "../deadlines/deadline.entity";
+
+import { LessonPlanFile } from "src/training/lesson-plan-files/lesson-plan-files.entity";
 
 export enum LessonPlanValidStatus {
   VALID = "VALID", // File nguyên vẹn, chữ ký số hợp lệ, nộp đúng hạn
@@ -55,14 +49,14 @@ export class LessonPlan {
   @Column({ type: "int", nullable: true, name: "unitId" })
   unitId: number | null;
 
-  @ManyToOne(() => Unit, (unit) => unit.lessonPlans, { onDelete: "RESTRICT" })
+  @ManyToOne(() => Unit, (unit) => unit.lessonPlans, { onDelete: "NO ACTION" })
   @JoinColumn({ name: "unitId" })
   unit: Unit;
 
   @Column({ type: "int", nullable: true, name: "submittedById" })
   submittedById: number | null;
 
-  @ManyToOne(() => User, { eager: false, onDelete: "RESTRICT" })
+  @ManyToOne(() => User, { eager: false, onDelete: "NO ACTION" })
   @JoinColumn({ name: "submittedById" })
   submittedBy: User;
 
@@ -110,7 +104,7 @@ export class LessonPlan {
     name: "pdfFileName",
   })
   pdfFileName: string | null;
-  
+
   @Column({
     type: "nvarchar",
     length: 255,
@@ -118,14 +112,14 @@ export class LessonPlan {
     name: "pdfFilePath",
   })
   pdfFilePath: string | null;
-  
+
   @Column({
     type: "datetime2",
     nullable: true,
     name: "pdfGeneratedAt",
   })
   pdfGeneratedAt: Date | null;
-  
+
   @Column({
     type: "nvarchar",
     length: 64,
@@ -133,7 +127,7 @@ export class LessonPlan {
     name: "originalFileHash",
   })
   originalFileHash: string | null;
-  
+
   @Column({
     type: "nvarchar",
     length: 64,
@@ -141,4 +135,5 @@ export class LessonPlan {
     name: "pdfFileHash",
   })
   pdfFileHash: string | null;
+
 }

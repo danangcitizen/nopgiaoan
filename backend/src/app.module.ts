@@ -22,6 +22,7 @@ import { ApprovalLog } from 'src/approval-logs/approval-log.entity';
 import { AccountModule } from 'src/accounts/account.module';
 import { PositionModule } from 'src/positions/position.module';
 import { AuditLogModule } from 'src/audit-logs/auditLog.module';
+import { TrainingModule } from 'src/training/training.module';
 
 @Module({
   imports: [
@@ -68,7 +69,8 @@ import { AuditLogModule } from 'src/audit-logs/auditLog.module';
     ApprovalLogsModule,
     AccountModule,
     PositionModule,
-    AuditLogModule
+    AuditLogModule,
+    TrainingModule
   ],
   providers: [
     {
